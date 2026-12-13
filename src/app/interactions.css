@@ -1,0 +1,97 @@
+.field {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  --dx: 0;
+  --dy: 0;
+  --tint: var(--primary);
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(19rem circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--tint) 12%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 320ms;
+  z-index: 1;
+}
+.spotlight[data-tracking]::before { opacity: 1; }
+.spotlight:focus-within { border-color: var(--tint); }
+.orbit-field { display: grid; align-items: center; perspective: 900px; }
+.action, .hero-link, .contact-link {
+  transition: transform 180ms ease, background-color var(--duration), border-color var(--duration), color var(--duration);
+}
+.action svg { transition: transform 180ms ease; }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit {
+    transform: translate3d(calc(var(--dx) * 14px), calc(var(--dy) * 10px), 0)
+      rotateX(calc(var(--dy) * -7deg)) rotateY(calc(var(--dx) * 8deg)) rotateZ(calc(var(--dx) * 3deg));
+    transition: transform 440ms cubic-bezier(.2,.7,.2,1);
+  }
+  .revealed { animation: arrive 420ms ease-out; }
+  @keyframes arrive { from { opacity: .5; transform: translateY(8px); } }
+  .section-link[aria-current]::after { animation: underline-in 220ms ease-out; }
+  @keyframes underline-in { from { transform: scaleX(.15); opacity: .35; } }
+  @media (width < 48rem) {
+    .main-links.flex { animation: arrive 180ms ease-out; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.action, .hero-link, .contact-link):hover { transform: translateY(-2px); }
+    .action:hover svg { transform: translateX(3px); }
+  }
+  :is(.action, .hero-link, .contact-link):active { transform: translateY(1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action, .action svg, .hero-link, .contact-link, .spotlight::before { transition: none; }
+}
+.diagram-field { width: min(100%, 13rem); }
+.domain:nth-child(2), .gesture-tone { --tint: var(--accent); }
+.domain { border-radius: .5rem; }
+.wire-path { stroke-dasharray: 5 4; opacity: .65; }
+.simulation {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 1.25rem;
+  gap: .5rem;
+  cursor: pointer;
+  color: var(--tint);
+  background:
+    radial-gradient(ellipse, color-mix(in srgb, currentColor 11%, transparent), transparent 74%),
+    radial-gradient(color-mix(in srgb, currentColor 20%, transparent) .9px, transparent 1px) center / 18px 18px;
+}
+.simulation:focus-visible { outline-offset: -4px; }
+.simulation > svg { width: min(100%, 29rem); }
+.simulation[aria-pressed=true] .poster,
+.simulation[aria-pressed=true] .signal,
+.simulation[aria-pressed=true] .pointer-mark { color: var(--foreground); filter: brightness(1.35); }
+.simulation[aria-pressed=true] .signal { fill: var(--accent); fill-opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .field[data-tracking] .plane {
+    transform: translate(calc(var(--dx) * 6px), calc(var(--dy) * 5px));
+  }
+  .plane, .pointer-mark, .node { transition: transform 260ms ease-out, fill 250ms; }
+  .field[data-tracking] .pointer-mark {
+    transform: translate(calc(var(--dx) * 38px), calc(var(--dy) * 20px));
+  }
+  .simulation[aria-pressed=true] .pointer-mark { transform: translate(25px, -14px); }
+  .domain[data-tracking] .wire-path { animation: transmit 1.4s linear 2; }
+  .domain[data-tracking] .node { fill: currentColor; animation: highlight-node 1s ease-out; }
+  @keyframes highlight-node { 50% { stroke-width: 4px; } }
+  .domain[data-tracking] .diagram-field svg {
+    transform: translateX(calc(var(--dx) * 5px));
+  }
+  .diagram-field svg { transition: transform .3s; }
+  .field[data-tracking] .simulation[aria-pressed=false] .poster,
+  .simulation:focus-visible .poster { animation: result .6s both; }
+  .simulation[aria-pressed=true] .poster { animation: select-result .45s both; }
+  .field[data-tracking] .signal, .simulation:focus-visible .signal,
+  .simulation[aria-pressed=true] .signal { animation: transmit 1s 2; }
+  .field[data-tracking] .gesture .plane g:nth-child(3) circle,
+  .gesture:is(:focus-visible, [aria-pressed=true]) .plane g:nth-child(3) circle { fill: currentColor; }
+  @keyframes transmit { from { stroke-dashoffset: 54; opacity: .4; } to { stroke-dashoffset: 0; opacity: 1; } }
+  @keyframes result { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes select-result { 50% { transform: translateY(-7px); } to { transform: translateY(-3px); } }
+}
